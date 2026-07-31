@@ -187,13 +187,13 @@ def keys_values_table(kvs, previous=False):
 def pref_titles(pref):
     category = pref.get_category()
     if category == Alterator.GpoPreferenceType.FILES:
-        target = pref.target_path or pref.source or pref.from_path or ""
+        target = pref.props.target_path or pref.props.source or pref.props.from_path or ""
         return (
             _("File") + " (" + _("Target Path") + ": " + str(target) + ")",
             Path(str(target)).name or str(target),
         )
     if category == Alterator.GpoPreferenceType.FOLDERS:
-        path = pref.path or ""
+        path = pref.props.path or ""
         return (
             _("Folder") + " (" + _("Path") + ": " + str(path) + ")",
             Path(str(path)).name or str(path),
@@ -204,33 +204,33 @@ def pref_titles(pref):
             + " ("
             + _("File Path")
             + ": "
-            + str(pref.path or "")
+            + str(pref.props.path or "")
             + ", "
             + _("Section Name")
             + ": "
-            + str(pref.section or "")
+            + str(pref.props.section or "")
             + ", "
             + _("Property Name")
             + ": "
-            + str(pref.property or "")
+            + str(pref.props.property or "")
             + ")",
-            str(pref.property or pref.path or ""),
+            str(pref.props.property or pref.props.path or ""),
         )
     if category == Alterator.GpoPreferenceType.DRIVES:
-        path = pref.path or ""
-        return (_("Drive Map") + " (" + str(path) + ")", str(pref.label or path))
+        path = pref.props.path or ""
+        return (_("Drive Map") + " (" + str(path) + ")", str(pref.props.label or path))
     if category == Alterator.GpoPreferenceType.ENVIRONMENTVARIABLES:
         return (
-            _("Environment") + " (" + str(pref.name or "") + ")",
-            str(pref.name or ""),
+            _("Environment") + " (" + str(pref.props.name or "") + ")",
+            str(pref.props.name or ""),
         )
     if category == Alterator.GpoPreferenceType.NETWORKSHARES:
         return (
-            _("Network Share") + " (" + str(pref.name or "") + ")",
-            str(pref.name or ""),
+            _("Network Share") + " (" + str(pref.props.name or "") + ")",
+            str(pref.props.name or ""),
         )
     if category == Alterator.GpoPreferenceType.SHORTCUTS:
-        return (_("Shortcut") + " (" + str(pref.name or "") + ")", str(pref.name or ""))
+        return (_("Shortcut") + " (" + str(pref.props.name or "") + ")", str(pref.props.name or ""))
 
     return (str(category), str(category))
 

@@ -21,33 +21,33 @@ def _tag_scope(gpos, scope):
     return gpos
 
 
-def _get_user_gpos(lib):
-    status, gpos, exit_code = lib.gpresult_get_user_gpos(GPRESULT1_PATH, TIMEOUT)
+def _get_user_gpos(gp, lib):
+    status, gpos, exit_code = gp.get_user_gpos(GPRESULT1_PATH, TIMEOUT)
     _check(lib, status, exit_code)
     return _tag_scope(gpos or [], "user")
 
 
-def _get_machine_gpos(lib):
-    status, gpos, exit_code = lib.gpresult_get_machine_gpos(GPRESULT1_PATH, TIMEOUT)
+def _get_machine_gpos(gp, lib):
+    status, gpos, exit_code = gp.get_machine_gpos(GPRESULT1_PATH, TIMEOUT)
     _check(lib, status, exit_code)
     return _tag_scope(gpos or [], "machine")
 
 
-def _get_all_gpos(lib):
-    status, user_gpos, machine_gpos, exit_code = lib.gpresult_get_all_gpos(
+def _get_all_gpos(gp, lib):
+    status, user_gpos, machine_gpos, exit_code = gp.get_all_gpos(
         GPRESULT1_PATH, TIMEOUT
     )
     _check(lib, status, exit_code)
     return _tag_scope(user_gpos or [], "user") + _tag_scope(machine_gpos or [], "machine")
 
 
-def _get_gpo_by(lib, cmd, cmd_arg):
+def _get_gpo_by(gp, lib, cmd, cmd_arg):
     if cmd == "guid":
-        status, gpo, exit_code = lib.gpresult_get_gpo_by_guid(
+        status, gpo, exit_code = gp.get_gpo_by_guid(
             GPRESULT1_PATH, TIMEOUT, cmd_arg
         )
     else:
-        status, gpo, exit_code = lib.gpresult_get_gpo_by_name(
+        status, gpo, exit_code = gp.get_gpo_by_name(
             GPRESULT1_PATH, TIMEOUT, cmd_arg
         )
     _check(lib, status, exit_code)
@@ -62,16 +62,17 @@ def _filter_by(gpos, cmd, cmd_arg):
 
 def get_policies(obj=None, cmd=None, cmd_arg=None):
     lib = Alterator.Glib()
+    gp = lib.get_gpresult()
 
     if cmd in ("guid", "name"):
         if obj == "user":
-            return _filter_by(_get_user_gpos(lib), cmd, cmd_arg)
+            return _filter_by(_get_user_gpos(gp, lib), cmd, cmd_arg)
         if obj == "machine":
-            return _filter_by(_get_machine_gpos(lib), cmd, cmd_arg)
-        return _get_gpo_by(lib, cmd, cmd_arg)
+            return _filter_by(_get_machine_gpos(gp, lib), cmd, cmd_arg)
+        return _get_gpo_by(gp, lib, cmd, cmd_arg)
 
     if obj == "user":
-        return _get_user_gpos(lib)
+        return _get_user_gpos(gp, lib)
     if obj == "machine":
-        return _get_machine_gpos(lib)
-    return _get_all_gpos(lib)
+        return _get_machine_gpos(gp, lib)
+    return _get_all_gpos(gp, lib)

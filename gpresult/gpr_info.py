@@ -8,10 +8,10 @@ gettext.textdomain("gpresult")
 _ = gettext.gettext
 
 _ACTION_LABELS = {
-    Alterator.GpoAction.CREATE: _("Create"),
-    Alterator.GpoAction.REPLACE: _("Replace"),
-    Alterator.GpoAction.UPDATE: _("Update"),
-    Alterator.GpoAction.DELETE: _("Delete"),
+    Alterator.GpoAction.CREATE: "C",
+    Alterator.GpoAction.REPLACE: "R",
+    Alterator.GpoAction.UPDATE: "U",
+    Alterator.GpoAction.DELETE: "D",
 }
 
 
@@ -27,6 +27,9 @@ def _format_filters(pref):
     try:
         filters = json.loads(raw)
     except (TypeError, ValueError):
+        return None
+
+    if not filters:
         return None
 
     lines = []
@@ -50,36 +53,36 @@ def _common_tail(pref):
 def _folder_info_list(pref):
     return [
         [_("Type"), _("Folder")],
-        [_("Path"), pref.path],
+        [_("Path"), pref.props.path],
         [_("Action"), _action_label(pref)],
-        [_("Delete folder"), pref.delete_folder],
-        [_("Delete subfolder"), pref.delete_sub_folder],
-        [_("Delete files"), pref.delete_files],
-        [_("Hidden folder"), pref.hidden_folder],
+        [_("Delete folder"), pref.props.delete_folder],
+        [_("Delete subfolder"), pref.props.delete_sub_folder],
+        [_("Delete files"), pref.props.delete_files],
+        [_("Hidden folder"), pref.props.hidden_folder],
     ] + _common_tail(pref)
 
 
 def _drive_info_list(pref):
     return [
         [_("Type"), _("Drive map")],
-        [_("Login"), pref.login],
-        [_("Password"), pref.password],
-        [_("Direction"), pref.dir],
-        [_("Path"), pref.path],
+        [_("Login"), pref.props.login],
+        [_("Password"), pref.props.password],
+        [_("Direction"), pref.props.dir],
+        [_("Path"), pref.props.path],
         [_("Action"), _action_label(pref)],
-        [_("This drive"), pref.this_drive],
-        [_("All drives"), pref.all_drives],
-        [_("Label"), pref.label],
-        [_("Persistent"), pref.persistent],
-        [_("Use letter"), str(pref.use_letter)],
+        [_("This drive"), pref.props.this_drive],
+        [_("All drives"), pref.props.all_drives],
+        [_("Label"), pref.props.label],
+        [_("Persistent"), pref.props.persistent],
+        [_("Use letter"), str(pref.props.use_letter)],
     ] + _common_tail(pref)
 
 
 def _envvar_info_list(pref):
     return [
         [_("Type"), _("Environment variables")],
-        [_("Name"), pref.name],
-        [_("Value"), pref.value],
+        [_("Name"), pref.props.name],
+        [_("Value"), pref.props.value],
         [_("Action"), _action_label(pref)],
     ] + _common_tail(pref)
 
@@ -87,25 +90,25 @@ def _envvar_info_list(pref):
 def _file_info_list(pref):
     return [
         [_("Type"), _("File")],
-        [_("From path"), pref.from_path],
-        [_("Source"), pref.source],
+        [_("From path"), pref.props.from_path],
+        [_("Source"), pref.props.source],
         [_("Action"), _action_label(pref)],
-        [_("Target path"), pref.target_path],
-        [_("Read only"), pref.read_only],
-        [_("Archive"), pref.archive],
-        [_("Hidden"), pref.hidden],
-        [_("Suppress"), pref.suppress],
-        [_("Executable"), pref.executable],
+        [_("Target path"), pref.props.target_path],
+        [_("Read only"), pref.props.read_only],
+        [_("Archive"), pref.props.archive],
+        [_("Hidden"), pref.props.hidden],
+        [_("Suppress"), pref.props.suppress],
+        [_("Executable"), pref.props.executable],
     ] + _common_tail(pref)
 
 
 def _inifile_info_list(pref):
     return [
         [_("Type"), _("Inifile")],
-        [_("Path"), pref.path],
-        [_("Section"), pref.section],
-        [_("Property"), pref.property],
-        [_("Value"), pref.value],
+        [_("Path"), pref.props.path],
+        [_("Section"), pref.props.section],
+        [_("Property"), pref.props.property],
+        [_("Value"), pref.props.value],
         [_("Action"), _action_label(pref)],
     ] + _common_tail(pref)
 
@@ -113,31 +116,31 @@ def _inifile_info_list(pref):
 def _networkshare_info_list(pref):
     return [
         [_("Type"), _("Network share")],
-        [_("Name"), pref.name],
+        [_("Name"), pref.props.name],
         [_("Action"), _action_label(pref)],
-        [_("Path"), pref.path],
-        [_("All regular"), pref.all_regular],
-        [_("Abe"), pref.abe],
-        [_("Limit users"), pref.limit_users],
-        [_("Comment"), pref.comment],
+        [_("Path"), pref.props.path],
+        [_("All regular"), pref.props.all_regular],
+        [_("Abe"), pref.props.abe],
+        [_("Limit users"), pref.props.limit_users],
+        [_("Comment"), pref.props.comment],
     ] + _common_tail(pref)
 
 
 def _shortcut_info_list(pref):
     return [
         [_("Type"), _("Shortcut")],
-        [_("Destination"), pref.dest],
-        [_("Path"), pref.path],
-        [_("Expanded path"), pref.expanded_path],
-        [_("Arguments"), pref.arguments],
-        [_("Name"), pref.name],
+        [_("Destination"), pref.props.dest],
+        [_("Path"), pref.props.path],
+        [_("Expanded path"), pref.props.expanded_path],
+        [_("Arguments"), pref.props.arguments],
+        [_("Name"), pref.props.name],
         [_("Action"), _action_label(pref)],
         [_("Changed"), pref.get_changed()],
-        [_("Icon"), pref.icon],
-        [_("Comment"), pref.comment],
-        [_("Perfom action in user context"), pref.is_in_user_context],
-        [_("Link type"), pref.shortcut_type],
-        [_("Desktop file template"), pref.desktop_file_template],
+        [_("Icon"), pref.props.icon],
+        [_("Comment"), pref.props.comment],
+        [_("Perfom action in user context"), pref.props.is_in_user_context],
+        [_("Link type"), pref.props.shortcut_type],
+        [_("Desktop file template"), pref.props.desktop_file_template],
     ] + _common_tail(pref)
 
 
