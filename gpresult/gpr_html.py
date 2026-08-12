@@ -4,7 +4,11 @@ import os
 import socket
 from pathlib import Path
 
-from gi.repository import Alterator
+import gi
+
+gi.require_version("Alterator", "1.0")
+
+from gi.repository import Alterator  # noqa: E402
 
 from . import gpr_info, gpr_system
 
@@ -23,23 +27,23 @@ CSS = _read_asset("gpr_html.css")
 JS = _read_asset("gpr_html.js")
 
 PREF_GROUP_TITLES = {
-    Alterator.GpoPreferenceType.FILES: "Files",
-    Alterator.GpoPreferenceType.FOLDERS: "Folders",
-    Alterator.GpoPreferenceType.INIFILES: "Ini Files",
-    Alterator.GpoPreferenceType.DRIVES: "Drive Maps",
-    Alterator.GpoPreferenceType.ENVIRONMENTVARIABLES: "Environment",
-    Alterator.GpoPreferenceType.NETWORKSHARES: "Network Shares",
-    Alterator.GpoPreferenceType.SHORTCUTS: "Shortcuts",
+    Alterator.GPOPreferenceType.FILES: "Files",
+    Alterator.GPOPreferenceType.FOLDERS: "Folders",
+    Alterator.GPOPreferenceType.INIFILES: "Ini Files",
+    Alterator.GPOPreferenceType.DRIVES: "Drive Maps",
+    Alterator.GPOPreferenceType.ENVIRONMENTVARIABLES: "Environment",
+    Alterator.GPOPreferenceType.NETWORKSHARES: "Network Shares",
+    Alterator.GPOPreferenceType.SHORTCUTS: "Shortcuts",
 }
 
 PREF_GROUP_ORDER = [
-    Alterator.GpoPreferenceType.FILES,
-    Alterator.GpoPreferenceType.FOLDERS,
-    Alterator.GpoPreferenceType.INIFILES,
-    Alterator.GpoPreferenceType.DRIVES,
-    Alterator.GpoPreferenceType.ENVIRONMENTVARIABLES,
-    Alterator.GpoPreferenceType.NETWORKSHARES,
-    Alterator.GpoPreferenceType.SHORTCUTS,
+    Alterator.GPOPreferenceType.FILES,
+    Alterator.GPOPreferenceType.FOLDERS,
+    Alterator.GPOPreferenceType.INIFILES,
+    Alterator.GPOPreferenceType.DRIVES,
+    Alterator.GPOPreferenceType.ENVIRONMENTVARIABLES,
+    Alterator.GPOPreferenceType.NETWORKSHARES,
+    Alterator.GPOPreferenceType.SHORTCUTS,
 ]
 
 
@@ -186,19 +190,19 @@ def keys_values_table(kvs, previous=False):
 
 def pref_titles(pref):
     category = pref.get_category()
-    if category == Alterator.GpoPreferenceType.FILES:
+    if category == Alterator.GPOPreferenceType.FILES:
         target = pref.props.target_path or pref.props.source or pref.props.from_path or ""
         return (
             _("File") + " (" + _("Target Path") + ": " + str(target) + ")",
             Path(str(target)).name or str(target),
         )
-    if category == Alterator.GpoPreferenceType.FOLDERS:
+    if category == Alterator.GPOPreferenceType.FOLDERS:
         path = pref.props.path or ""
         return (
             _("Folder") + " (" + _("Path") + ": " + str(path) + ")",
             Path(str(path)).name or str(path),
         )
-    if category == Alterator.GpoPreferenceType.INIFILES:
+    if category == Alterator.GPOPreferenceType.INIFILES:
         return (
             _("Ini File")
             + " ("
@@ -216,20 +220,20 @@ def pref_titles(pref):
             + ")",
             str(pref.props.property or pref.props.path or ""),
         )
-    if category == Alterator.GpoPreferenceType.DRIVES:
+    if category == Alterator.GPOPreferenceType.DRIVES:
         path = pref.props.path or ""
         return (_("Drive Map") + " (" + str(path) + ")", str(pref.props.label or path))
-    if category == Alterator.GpoPreferenceType.ENVIRONMENTVARIABLES:
+    if category == Alterator.GPOPreferenceType.ENVIRONMENTVARIABLES:
         return (
             _("Environment") + " (" + str(pref.props.name or "") + ")",
             str(pref.props.name or ""),
         )
-    if category == Alterator.GpoPreferenceType.NETWORKSHARES:
+    if category == Alterator.GPOPreferenceType.NETWORKSHARES:
         return (
             _("Network Share") + " (" + str(pref.props.name or "") + ")",
             str(pref.props.name or ""),
         )
-    if category == Alterator.GpoPreferenceType.SHORTCUTS:
+    if category == Alterator.GPOPreferenceType.SHORTCUTS:
         return (_("Shortcut") + " (" + str(pref.props.name or "") + ")", str(pref.props.name or ""))
 
     return (str(category), str(category))

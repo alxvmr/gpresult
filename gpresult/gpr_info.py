@@ -1,17 +1,21 @@
 import gettext
 import json
 
-from gi.repository import Alterator
+import gi
+
+gi.require_version("Alterator", "1.0")
+
+from gi.repository import Alterator  # noqa: E402
 
 gettext.bindtextdomain("gpresult", None)
 gettext.textdomain("gpresult")
 _ = gettext.gettext
 
 _ACTION_LABELS = {
-    Alterator.GpoAction.CREATE: "C",
-    Alterator.GpoAction.REPLACE: "R",
-    Alterator.GpoAction.UPDATE: "U",
-    Alterator.GpoAction.DELETE: "D",
+    Alterator.GPOAction.CREATE: "C",
+    Alterator.GPOAction.REPLACE: "R",
+    Alterator.GPOAction.UPDATE: "U",
+    Alterator.GPOAction.DELETE: "D",
 }
 
 
@@ -145,13 +149,13 @@ def _shortcut_info_list(pref):
 
 
 _CATEGORY_RENDERERS = {
-    Alterator.GpoPreferenceType.FOLDERS: _folder_info_list,
-    Alterator.GpoPreferenceType.DRIVES: _drive_info_list,
-    Alterator.GpoPreferenceType.ENVIRONMENTVARIABLES: _envvar_info_list,
-    Alterator.GpoPreferenceType.FILES: _file_info_list,
-    Alterator.GpoPreferenceType.INIFILES: _inifile_info_list,
-    Alterator.GpoPreferenceType.NETWORKSHARES: _networkshare_info_list,
-    Alterator.GpoPreferenceType.SHORTCUTS: _shortcut_info_list,
+    Alterator.GPOPreferenceType.FOLDERS: _folder_info_list,
+    Alterator.GPOPreferenceType.DRIVES: _drive_info_list,
+    Alterator.GPOPreferenceType.ENVIRONMENTVARIABLES: _envvar_info_list,
+    Alterator.GPOPreferenceType.FILES: _file_info_list,
+    Alterator.GPOPreferenceType.INIFILES: _inifile_info_list,
+    Alterator.GPOPreferenceType.NETWORKSHARES: _networkshare_info_list,
+    Alterator.GPOPreferenceType.SHORTCUTS: _shortcut_info_list,
 }
 
 
@@ -168,7 +172,7 @@ def preference_lifecycle_info_list(pref):
         [_("Bypass errors"), pref.get_bypass_errors()],
         [_("Apply once"), pref.get_apply_once()],
     ]
-    if pref.get_category() != Alterator.GpoPreferenceType.SHORTCUTS:
+    if pref.get_category() != Alterator.GPOPreferenceType.SHORTCUTS:
         lifecycle.append([_("Changed"), pref.get_changed()])
     lifecycle.append([_("Filters"), _format_filters(pref)])
     return lifecycle

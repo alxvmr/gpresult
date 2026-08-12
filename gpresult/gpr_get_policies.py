@@ -1,6 +1,10 @@
 import sys
 
-from gi.repository import Alterator
+import gi
+
+gi.require_version("Alterator", "1.0")
+
+from gi.repository import Alterator  # noqa: E402
 
 GPRESULT1_PATH = "/org/altlinux/alterator/gpresult"
 TIMEOUT = -1
