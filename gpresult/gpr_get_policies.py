@@ -45,17 +45,13 @@ def _get_all_gpos(gp, lib):
     return _tag_scope(user_gpos or [], "user") + _tag_scope(machine_gpos or [], "machine")
 
 
-def _get_gpo_by(gp, lib, cmd, cmd_arg):
+def _get_gpos_by(gp, lib, cmd, cmd_arg):
     if cmd == "guid":
-        status, gpo, exit_code = gp.get_gpo_by_guid(
-            GPRESULT1_PATH, TIMEOUT, cmd_arg
-        )
+        status, gpos, exit_code = gp.get_gpos_by_guid(GPRESULT1_PATH, TIMEOUT, cmd_arg)
     else:
-        status, gpo, exit_code = gp.get_gpo_by_name(
-            GPRESULT1_PATH, TIMEOUT, cmd_arg
-        )
+        status, gpos, exit_code = gp.get_gpos_by_name(GPRESULT1_PATH, TIMEOUT, cmd_arg)
     _check(lib, status, exit_code)
-    return [gpo] if gpo is not None else []
+    return gpos or []
 
 
 def _filter_by(gpos, cmd, cmd_arg):
@@ -73,7 +69,7 @@ def get_policies(obj=None, cmd=None, cmd_arg=None):
             return _filter_by(_get_user_gpos(gp, lib), cmd, cmd_arg)
         if obj == "machine":
             return _filter_by(_get_machine_gpos(gp, lib), cmd, cmd_arg)
-        return _get_gpo_by(gp, lib, cmd, cmd_arg)
+        return _get_gpos_by(gp, lib, cmd, cmd_arg)
 
     if obj == "user":
         return _get_user_gpos(gp, lib)
