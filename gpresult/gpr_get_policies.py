@@ -61,6 +61,9 @@ def _get_gpos_by(gp, lib, cmd, cmd_arg):
 
 
 def _filter_by(gpos, cmd, cmd_arg):
+    # Single/double quotes are an executor argv workaround on the D-Bus
+    # lookup path; here they would compare as literal name characters.
+    cmd_arg = cmd_arg.strip("'\"")
     if cmd == "guid":
         return [gpo for gpo in gpos if gpo.get_guid() == cmd_arg]
     return [gpo for gpo in gpos if gpo.get_name() == cmd_arg]
