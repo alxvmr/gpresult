@@ -47,11 +47,17 @@ def _get_all_gpos(gp, lib):
 
 def _get_gpos_by(gp, lib, cmd, cmd_arg):
     if cmd == "guid":
-        status, gpos, exit_code = gp.get_gpos_by_guid(GPRESULT1_PATH, TIMEOUT, cmd_arg)
+        status, user_gpos, machine_gpos, exit_code = gp.get_gpos_by_guid(
+            GPRESULT1_PATH, TIMEOUT, cmd_arg
+        )
     else:
-        status, gpos, exit_code = gp.get_gpos_by_name(GPRESULT1_PATH, TIMEOUT, cmd_arg)
+        status, user_gpos, machine_gpos, exit_code = gp.get_gpos_by_name(
+            GPRESULT1_PATH, TIMEOUT, cmd_arg
+        )
     _check(lib, status, exit_code)
-    return gpos or []
+    return _tag_scope(user_gpos or [], "user") + _tag_scope(
+        machine_gpos or [], "machine"
+    )
 
 
 def _filter_by(gpos, cmd, cmd_arg):
