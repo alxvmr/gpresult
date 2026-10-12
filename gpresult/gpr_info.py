@@ -60,7 +60,7 @@ def _folder_info_list(pref):
         [_("Path"), pref.props.path],
         [_("Action"), _action_label(pref)],
         [_("Delete folder"), pref.props.delete_folder],
-        [_("Delete subfolder"), pref.props.delete_sub_folder],
+        [_("Delete subfolder"), pref.props.delete_sub_folders],
         [_("Delete files"), pref.props.delete_files],
         [_("Hidden folder"), pref.props.hidden_folder],
     ] + _common_tail(pref)
