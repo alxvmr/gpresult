@@ -26,6 +26,31 @@ GPResult is a console utility. Help on available options can be obtained with th
 
 The project supports **Russian** and **English** languages. The system language is used by default.
 
+The current user is determined by the process's real UID. A normal
+`sudo gpresult` therefore queries root's policies. A user without policies
+has an empty user section; machine policies are still available. `--user`
+and `--machine` restrict the report to the corresponding scope.
+
+This client requires the `GPResultManager` API from libalterator-glib commit
+`f108d1d` or later, including the matching `Alterator-1.0.typelib`. Older
+library builds also use version `0.1.7`, so that version number alone does
+not identify a compatible build.
+
+## Development checks
+
+Run tests against the library and typelib from the same build:
+
+```bash
+GI_TYPELIB_PATH=/path/to/libalterator-glib/build \
+LD_LIBRARY_PATH=/path/to/libalterator-glib/build/src \
+python3 -m unittest discover -s tests -v
+
+ruff check .
+ruff format --check --diff
+```
+
+Tests requiring the new typelib are explicitly skipped when it is unavailable.
+
 ---
 ## TODO
 > Add error handling

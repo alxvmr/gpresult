@@ -1,7 +1,14 @@
 import argparse
 import gettext
+import sys
 
-from . import gpr_get_policies, gpr_html, gpr_show
+import gi
+
+gi.require_version("Alterator", "1.0")
+
+from gi.repository import Alterator, GLib  # noqa: E402
+
+from . import gpr_get_policies, gpr_html, gpr_show, gpr_system  # noqa: E402
 
 gettext.bindtextdomain("gpresult", None)
 gettext.textdomain("gpresult")
@@ -159,7 +166,8 @@ def main():
 
     obj = None
     is_cmd = False
-    gpos = None
+    cmd = None
+    cmd_arg = None
 
     if args.user:
         obj = "user"
@@ -175,26 +183,56 @@ def main():
                 if args.policy_guid[0] != "{" and args.policy_guid[-1] != "}":
                     args.policy_guid = "{" + args.policy_guid + "}"
 
-                gpos = gpr_get_policies.get_policies(
-                    obj, cmd="guid", cmd_arg=args.policy_guid
-                )
+                cmd = "guid"
+                cmd_arg = args.policy_guid
 
             elif args.policy_name:
-                gpos = gpr_get_policies.get_policies(
-                    obj, cmd="name", cmd_arg=args.policy_name
-                )
+                cmd = "name"
+                cmd_arg = args.policy_name
 
         else:
-            exit()  # TODO: To infer an invalid output format for this option
+            return 0
 
-    else:
-        gpos = gpr_get_policies.get_policies(obj)
+    username = None
+    if obj != "machine" or args.html:
+        try:
+            username = gpr_system.get_current_user_name()
+        except KeyError:
+            print(_("Failed to determine the current user"), file=sys.stderr)
+            return 1
+
+    lib = Alterator.Glib.new()
+    connection = Alterator.DBusConnection.new_local()
+    try:
+        if not lib.init_sync(connection):
+            print(_("Failed to initialize libalterator-glib"), file=sys.stderr)
+            return 1
+
+        manager = lib.get_gpresult_manager()
+        if manager is None:
+            print(_("Failed to get GPResult manager"), file=sys.stderr)
+            return 1
+
+        user_gpos, machine_gpos = gpr_get_policies.get_policies(
+            manager, obj, cmd=cmd, cmd_arg=cmd_arg, username=username
+        )
+    except GLib.Error as error:
+        print(f"gpresult: {error.message}", file=sys.stderr)
+        return 1
 
     if args.html:
-        gpr_html.save(gpos, obj, filepath=args.html, previous=args.previous)
+        gpr_html.save(
+            user_gpos,
+            machine_gpos,
+            obj,
+            filepath=args.html,
+            previous=args.previous,
+            username=username,
+        )
     else:
         gpr_show.show(
-            gpos,
+            user_gpos,
+            machine_gpos,
             obj,
             output_format,
             is_cmd,
@@ -203,6 +241,8 @@ def main():
             with_lifecycle=output_format in ("verbose", "raw"),
         )
 
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

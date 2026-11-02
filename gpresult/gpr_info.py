@@ -60,10 +60,11 @@ def _folder_info_list(pref):
         [_("Path"), pref.props.path],
         [_("Action"), _action_label(pref)],
         [_("Delete folder"), pref.props.delete_folder],
-        [_("Delete subfolder"), pref.props.delete_sub_folders],
+        [_("Delete subfolder"), pref.get_delete_sub_folder()],
         [_("Delete files"), pref.props.delete_files],
         [_("Hidden folder"), pref.props.hidden_folder],
-    ] + _common_tail(pref)
+        *_common_tail(pref),
+    ]
 
 
 def _drive_info_list(pref):
@@ -79,7 +80,8 @@ def _drive_info_list(pref):
         [_("Label"), pref.props.label],
         [_("Persistent"), pref.props.persistent],
         [_("Use letter"), str(pref.props.use_letter)],
-    ] + _common_tail(pref)
+        *_common_tail(pref),
+    ]
 
 
 def _envvar_info_list(pref):
@@ -88,7 +90,8 @@ def _envvar_info_list(pref):
         [_("Name"), pref.props.name],
         [_("Value"), pref.props.value],
         [_("Action"), _action_label(pref)],
-    ] + _common_tail(pref)
+        *_common_tail(pref),
+    ]
 
 
 def _file_info_list(pref):
@@ -103,7 +106,8 @@ def _file_info_list(pref):
         [_("Hidden"), pref.props.hidden],
         [_("Suppress"), pref.props.suppress],
         [_("Executable"), pref.props.executable],
-    ] + _common_tail(pref)
+        *_common_tail(pref),
+    ]
 
 
 def _inifile_info_list(pref):
@@ -114,7 +118,8 @@ def _inifile_info_list(pref):
         [_("Property"), pref.props.property],
         [_("Value"), pref.props.value],
         [_("Action"), _action_label(pref)],
-    ] + _common_tail(pref)
+        *_common_tail(pref),
+    ]
 
 
 def _networkshare_info_list(pref):
@@ -127,7 +132,8 @@ def _networkshare_info_list(pref):
         [_("Abe"), pref.props.abe],
         [_("Limit users"), pref.props.limit_users],
         [_("Comment"), pref.props.comment],
-    ] + _common_tail(pref)
+        *_common_tail(pref),
+    ]
 
 
 def _shortcut_info_list(pref):
@@ -145,7 +151,8 @@ def _shortcut_info_list(pref):
         [_("Perfom action in user context"), pref.props.is_in_user_context],
         [_("Link type"), pref.props.shortcut_type],
         [_("Desktop file template"), pref.props.desktop_file_template],
-    ] + _common_tail(pref)
+        *_common_tail(pref),
+    ]
 
 
 _CATEGORY_RENDERERS = {

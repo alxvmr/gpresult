@@ -16,6 +16,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: gpresult/gpresult.py
+msgid "Failed to determine the current user"
+msgstr "Не удалось определить текущего пользователя"
+
+#: gpresult/gpresult.py
+msgid "Failed to initialize libalterator-glib"
+msgstr "Не удалось инициализировать libalterator-glib"
+
+#: gpresult/gpresult.py
+msgid "Failed to get GPResult manager"
+msgstr "Не удалось получить менеджер GPResult"
+
 #: gpresult/gpr_html.py:62
 msgid "show"
 msgstr "показать"

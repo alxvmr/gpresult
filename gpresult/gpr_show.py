@@ -230,9 +230,6 @@ def settings_gen(
     previous=True,
     with_lifecycle=False,
 ):
-    global filtering_gpo
-    filtering_gpo = gpos
-
     if (
         output_type == "raw"
         or output_type == "list"
@@ -241,15 +238,7 @@ def settings_gen(
     ):
         return policies_gen(gpos, output_type, is_cmd, previous, with_lifecycle)
 
-    if obj_type:
-        filtering_gpo = []
-        for gpo in gpos:
-            if obj_type == gpo.scope:
-                filtering_gpo.append(gpo)
-
-    policies = policies_gen(
-        filtering_gpo, output_type, is_cmd, previous, with_lifecycle
-    )
+    policies = policies_gen(gpos, output_type, is_cmd, previous, with_lifecycle)
 
     if obj_type == "user":
         header = _("USER SETTINGS")
@@ -259,7 +248,15 @@ def settings_gen(
     return {"header": header, "body": [policies], "type": "section"}
 
 
-def gen(gpos, obj_type, output_type, is_cmd, previous, with_lifecycle=False):
+def gen(
+    user_gpos,
+    machine_gpos,
+    obj_type,
+    output_type,
+    is_cmd,
+    previous,
+    with_lifecycle=False,
+):
     data = []
 
     if (
@@ -271,7 +268,12 @@ def gen(gpos, obj_type, output_type, is_cmd, previous, with_lifecycle=False):
         data.extend(
             [
                 settings_gen(
-                    gpos, obj_type, output_type, is_cmd, previous, with_lifecycle
+                    user_gpos + machine_gpos,
+                    obj_type,
+                    output_type,
+                    is_cmd,
+                    previous,
+                    with_lifecycle,
                 )
             ]
         )
@@ -286,6 +288,7 @@ def gen(gpos, obj_type, output_type, is_cmd, previous, with_lifecycle=False):
             )
 
         if obj_type:
+            gpos = user_gpos if obj_type == "user" else machine_gpos
             set_gen = settings_gen(
                 gpos, obj_type, output_type, is_cmd, previous, with_lifecycle
             )
@@ -300,7 +303,7 @@ def gen(gpos, obj_type, output_type, is_cmd, previous, with_lifecycle=False):
             data.append(set_gen)
 
         else:
-            for t in ["user", "machine"]:
+            for t, gpos in (("user", user_gpos), ("machine", machine_gpos)):
                 set_gen = settings_gen(
                     gpos, t, output_type, is_cmd, previous, with_lifecycle
                 )
@@ -349,7 +352,8 @@ def show_helper(data, offset):
 
 
 def show(
-    gpos,
+    user_gpos,
+    machine_gpos,
     obj_type,
     output_type="common",
     is_cmd=False,
@@ -360,7 +364,15 @@ def show(
     global COLUMN_WIDTH
     COLUMN_WIDTH = width
 
-    data = gen(gpos, obj_type, output_type, is_cmd, previous, with_lifecycle)
+    data = gen(
+        user_gpos,
+        machine_gpos,
+        obj_type,
+        output_type,
+        is_cmd,
+        previous,
+        with_lifecycle,
+    )
     offset = 0
 
     show_helper(data, offset)

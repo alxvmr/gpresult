@@ -1,5 +1,7 @@
 import datetime
 import gettext
+import os
+import pwd
 from pathlib import Path
 
 import distro
@@ -7,6 +9,10 @@ import distro
 gettext.bindtextdomain("gpresult", None)
 gettext.textdomain("gpresult")
 _ = gettext.gettext
+
+
+def get_current_user_name():
+    return pwd.getpwuid(os.getuid()).pw_name
 
 
 def get_timestamp():

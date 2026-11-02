@@ -511,3 +511,15 @@ msgstr ""
 #: gpresult/gpr_system.py:33
 msgid "Local Profile:"
 msgstr ""
+
+#: gpresult/gpresult.py
+msgid "Failed to determine the current user"
+msgstr ""
+
+#: gpresult/gpresult.py
+msgid "Failed to initialize libalterator-glib"
+msgstr ""
+
+#: gpresult/gpresult.py
+msgid "Failed to get GPResult manager"
+msgstr ""

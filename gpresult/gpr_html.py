@@ -1,6 +1,5 @@
 import gettext
 import html
-import os
 import socket
 from pathlib import Path
 
@@ -10,7 +9,7 @@ gi.require_version("Alterator", "1.0")
 
 from gi.repository import Alterator  # noqa: E402
 
-from . import gpr_info, gpr_system
+from . import gpr_info, gpr_system  # noqa: E402
 
 gettext.bindtextdomain("gpresult", None)
 gettext.textdomain("gpresult")
@@ -129,7 +128,7 @@ def qualify(netbios, name):
     return f"{netbios}\\{name}" if netbios else name
 
 
-def general_section(obj_type, gpos):
+def general_section(obj_type, gpos, username=None):
     rows = []
     domain = extract_domain(gpos)
     netbios = netbios_domain(gpos)
@@ -138,7 +137,8 @@ def general_section(obj_type, gpos):
         host = socket.gethostname().split(".")[0]
         rows.append([_("Computer name"), qualify(netbios, host)])
     else:
-        rows.append([_("User name"), qualify(netbios, os.getlogin())])
+        user = qualify(netbios, username) if username else None
+        rows.append([_("User name"), user])
 
     rows.append([_("Domain"), domain])
 
@@ -191,7 +191,9 @@ def keys_values_table(kvs, previous=False):
 def pref_titles(pref):
     category = pref.get_category()
     if category == Alterator.GPOPreferenceType.FILES:
-        target = pref.props.target_path or pref.props.source or pref.props.from_path or ""
+        target = (
+            pref.props.target_path or pref.props.source or pref.props.from_path or ""
+        )
         return (
             _("File") + " (" + _("Target Path") + ": " + str(target) + ")",
             Path(str(target)).name or str(target),
@@ -234,7 +236,10 @@ def pref_titles(pref):
             str(pref.props.name or ""),
         )
     if category == Alterator.GPOPreferenceType.SHORTCUTS:
-        return (_("Shortcut") + " (" + str(pref.props.name or "") + ")", str(pref.props.name or ""))
+        return (
+            _("Shortcut") + " (" + str(pref.props.name or "") + ")",
+            str(pref.props.name or ""),
+        )
 
     return (str(category), str(category))
 
@@ -357,29 +362,28 @@ def gpo_objects_section(gpos):
     return section(0, _("Group Policy Objects"), applied, expanded=True, h_variant=True)
 
 
-def details_section(obj_type, gpos, previous=False):
-    gpos_t = [g for g in gpos if g.scope == obj_type]
-    if not gpos_t:
+def details_section(obj_type, gpos, previous=False, username=None):
+    if not gpos:
         return None
 
     title = _("Computer Details") if obj_type == "machine" else _("User Details")
 
-    inner = [general_section(obj_type, gpos_t)]
+    inner = [general_section(obj_type, gpos, username)]
 
-    settings = settings_section(obj_type, gpos_t, previous)
+    settings = settings_section(obj_type, gpos, previous)
     if settings:
         inner.append(settings)
 
-    objects = gpo_objects_section(gpos_t)
+    objects = gpo_objects_section(gpos)
     if objects:
         inner.append(objects)
 
     return section(0, title, "".join(inner), expanded=True)
 
 
-def build_report(gpos, obj_type, previous=False):
-    netbios = netbios_domain(gpos)
-    user = qualify(netbios, os.getlogin())
+def build_report(user_gpos, machine_gpos, obj_type, previous=False, username=None):
+    netbios = netbios_domain(user_gpos + machine_gpos)
+    user = qualify(netbios, username) if username else "-"
     host = qualify(netbios, socket.gethostname().split(".")[0])
     name_label = _("{user} on {computer}").format(user=user, computer=host)
     timestamp = gpr_system.get_timestamp()
@@ -407,10 +411,10 @@ def build_report(gpos, obj_type, previous=False):
         '<div class="rsopsettings">\n',
     ]
 
-    for obj_type_iter in ("machine", "user"):
+    for obj_type_iter, gpos in (("machine", machine_gpos), ("user", user_gpos)):
         if obj_type and obj_type != obj_type_iter:
             continue
-        block = details_section(obj_type_iter, gpos, previous)
+        block = details_section(obj_type_iter, gpos, previous, username)
         if block:
             parts.append(block)
 
@@ -418,8 +422,15 @@ def build_report(gpos, obj_type, previous=False):
     return "".join(parts)
 
 
-def save(gpos, obj_type, filepath="gpresult.html", previous=False):
-    report = build_report(gpos, obj_type, previous)
+def save(
+    user_gpos,
+    machine_gpos,
+    obj_type,
+    filepath="gpresult.html",
+    previous=False,
+    username=None,
+):
+    report = build_report(user_gpos, machine_gpos, obj_type, previous, username)
 
     with Path(filepath).open("w", encoding="utf-8") as f:
         f.write(report)
