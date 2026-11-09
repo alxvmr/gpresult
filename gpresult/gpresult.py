@@ -184,7 +184,7 @@ def main():
                     args.policy_guid = "{" + args.policy_guid + "}"
 
                 cmd = "guid"
-                cmd_arg = args.policy_guid
+                cmd_arg = args.policy_guid.upper()
 
             elif args.policy_name:
                 cmd = "name"
