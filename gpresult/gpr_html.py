@@ -1,7 +1,10 @@
+import errno
 import gettext
 import html
+import os
 import socket
 from pathlib import Path
+from typing import Union
 
 import gi
 
@@ -422,6 +425,20 @@ def build_report(user_gpos, machine_gpos, obj_type, previous=False, username=Non
     return "".join(parts)
 
 
+def normalize_report_path(filepath: Union[str, Path]) -> Path:
+    filename = str(filepath)
+    if not filename.strip():
+        raise ValueError(_("HTML report filename must not be empty"))
+
+    path = Path(filename)
+    if filename.endswith("/") or path.is_dir():
+        raise IsADirectoryError(errno.EISDIR, os.strerror(errno.EISDIR), filename)
+
+    if not path.name.lower().endswith(".html"):
+        path = path.with_name(path.name + ".html")
+    return path
+
+
 def save(
     user_gpos,
     machine_gpos,
@@ -429,10 +446,11 @@ def save(
     filepath="gpresult.html",
     previous=False,
     username=None,
-):
+) -> Path:
+    path = normalize_report_path(filepath)
     report = build_report(user_gpos, machine_gpos, obj_type, previous, username)
 
-    with Path(filepath).open("w", encoding="utf-8") as f:
+    with path.open("w", encoding="utf-8") as f:
         f.write(report)
 
-    print(_("HTML report saved to {}").format(filepath))
+    return path

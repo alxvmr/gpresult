@@ -1,6 +1,7 @@
 import argparse
 import gettext
 import sys
+from contextlib import suppress
 
 import gi
 
@@ -48,6 +49,12 @@ def validate_width(w):
     if w and w <= 0:
         return None
     return w
+
+
+def validate_html_filename(value: str) -> str:
+    if not value.strip():
+        raise argparse.ArgumentTypeError(_("HTML report filename must not be empty"))
+    return value
 
 
 def parse_cli_arguments():
@@ -150,7 +157,8 @@ def parse_cli_arguments():
         "-H",
         "--html",
         metavar="FILE",
-        help=_("Save HTML report to file"),
+        type=validate_html_filename,
+        help=_("Save HTML report to file (append .html if omitted)"),
     )
 
     return argparser.parse_args()
@@ -194,7 +202,7 @@ def main():
             return 0
 
     username = None
-    if obj != "machine" or args.html:
+    if obj != "machine" or args.html is not None:
         try:
             username = gpr_system.get_current_user_name()
         except KeyError:
@@ -220,15 +228,35 @@ def main():
         print(f"gpresult: {error.message}", file=sys.stderr)
         return 1
 
-    if args.html:
-        gpr_html.save(
-            user_gpos,
-            machine_gpos,
-            obj,
-            filepath=args.html,
-            previous=args.previous,
-            username=username,
-        )
+    if args.html is not None:
+        try:
+            report_path = gpr_html.save(
+                user_gpos,
+                machine_gpos,
+                obj,
+                filepath=args.html,
+                previous=args.previous,
+                username=username,
+            )
+        except (OSError, ValueError) as error:
+            print(
+                "gpresult: " + _("Failed to save HTML report: {}").format(error),
+                file=sys.stderr,
+            )
+            return 1
+
+        try:
+            print(_("HTML report saved to {}").format(report_path), flush=True)
+        except (OSError, ValueError) as error:
+            # Prevent another flush of the failed stream at interpreter shutdown.
+            with suppress(OSError, ValueError):
+                sys.stdout.close()
+            print(
+                "gpresult: "
+                + _("Failed to write to standard output: {}").format(error),
+                file=sys.stderr,
+            )
+            return 1
     else:
         gpr_show.show(
             user_gpos,

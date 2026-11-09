@@ -184,7 +184,7 @@ msgstr ""
 msgid "Data collected on:"
 msgstr ""
 
-#: gpresult/gpr_html.py:409
+#: gpresult/gpresult.py
 msgid "HTML report saved to {}"
 msgstr ""
 
@@ -479,7 +479,7 @@ msgid "Get information about applied policies for the current machine"
 msgstr ""
 
 #: gpresult/gpresult.py:146
-msgid "Save HTML report to file"
+msgid "Save HTML report to file (append .html if omitted)"
 msgstr ""
 
 #: gpresult/GPO.py:50
@@ -522,4 +522,16 @@ msgstr ""
 
 #: gpresult/gpresult.py
 msgid "Failed to get GPResult manager"
+msgstr ""
+
+#: gpresult/gpresult.py gpresult/gpr_html.py
+msgid "HTML report filename must not be empty"
+msgstr ""
+
+#: gpresult/gpresult.py
+msgid "Failed to save HTML report: {}"
+msgstr ""
+
+#: gpresult/gpresult.py
+msgid "Failed to write to standard output: {}"
 msgstr ""

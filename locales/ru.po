@@ -28,6 +28,14 @@ msgstr "Не удалось инициализировать libalterator-glib"
 msgid "Failed to get GPResult manager"
 msgstr "Не удалось получить менеджер GPResult"
 
+#: gpresult/gpresult.py gpresult/gpr_html.py
+msgid "HTML report filename must not be empty"
+msgstr "Имя файла HTML-отчета не должно быть пустым"
+
+#: gpresult/gpresult.py
+msgid "Failed to save HTML report: {}"
+msgstr "Не удалось сохранить HTML-отчет: {}"
+
 #: gpresult/gpr_html.py:62
 msgid "show"
 msgstr "показать"
@@ -198,7 +206,7 @@ msgstr "Результаты групповой политики"
 msgid "Data collected on:"
 msgstr "Данные собраны:"
 
-#: gpresult/gpr_html.py:409
+#: gpresult/gpresult.py
 msgid "HTML report saved to {}"
 msgstr "HTML-отчет сохранен в {}"
 
@@ -513,8 +521,8 @@ msgid "Get information about applied policies for the current machine"
 msgstr "Получить информацию о примененных политиках для текущей машины"
 
 #: gpresult/gpresult.py:146
-msgid "Save HTML report to file"
-msgstr "Сохранить HTML-отчет в файл"
+msgid "Save HTML report to file (append .html if omitted)"
+msgstr "Сохранить HTML-отчет в файл (добавить .html, если расширение не указано)"
 
 #: gpresult/GPO.py:50
 msgid "Version"
@@ -617,3 +625,7 @@ msgstr "Локальный профиль:"
 #~ msgstr ""
 #~ "машины {}:\n"
 #~ "\n"
+
+#: gpresult/gpresult.py
+msgid "Failed to write to standard output: {}"
+msgstr "Не удалось записать в стандартный вывод: {}"

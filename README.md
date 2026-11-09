@@ -36,6 +36,12 @@ This client requires the `GPResultManager` API from libalterator-glib commit
 library builds also use version `0.1.7`, so that version number alone does
 not identify a compatible build.
 
+## HTML reports
+
+Save a report with `gpresult --html report.html` (or `gpresult -H report.html`)
+and open the file in a web browser. The `.html` extension is added
+automatically if omitted.
+
 ## Development checks
 
 Run tests against the library and typelib from the same build:
