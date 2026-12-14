@@ -139,6 +139,22 @@ msgstr "Среда"
 msgid "Network Share"
 msgstr "Сетевой ресурс"
 
+#: gpresult/gpr_html.py
+msgid "Scripts"
+msgstr "Скрипты"
+
+#: gpresult/gpr_html.py gpresult/gpr_info.py
+msgid "Script"
+msgstr "Скрипт"
+
+#: gpresult/gpr_info.py
+msgid "Event"
+msgstr "Событие"
+
+#: gpresult/gpr_info.py
+msgid "Execution order"
+msgstr "Порядок выполнения"
+
 #: gpresult/gpr_html.py:218 gpresult/Preferences/Shortcut.py:12
 msgid "Shortcut"
 msgstr "Значки"

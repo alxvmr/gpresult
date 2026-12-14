@@ -120,6 +120,22 @@ msgstr ""
 msgid "Network Share"
 msgstr ""
 
+#: gpresult/gpr_html.py
+msgid "Scripts"
+msgstr ""
+
+#: gpresult/gpr_html.py gpresult/gpr_info.py
+msgid "Script"
+msgstr ""
+
+#: gpresult/gpr_info.py
+msgid "Event"
+msgstr ""
+
+#: gpresult/gpr_info.py
+msgid "Execution order"
+msgstr ""
+
 #: gpresult/gpr_html.py:218 gpresult/Preferences/Shortcut.py:12
 msgid "Shortcut"
 msgstr ""

@@ -155,6 +155,21 @@ def _shortcut_info_list(pref):
     ]
 
 
+def _script_info_list(pref):
+    number = pref.props.number
+    if number == Alterator.GPO_PREFERENCE_NUMBER_UNSET:
+        number = None
+
+    return [
+        [_("Type"), _("Script")],
+        [_("Event"), pref.props.script_action],
+        [_("Path"), pref.props.path],
+        [_("Arguments"), pref.props.arguments],
+        [_("Execution order"), number],
+        *_common_tail(pref),
+    ]
+
+
 _CATEGORY_RENDERERS = {
     Alterator.GPOPreferenceType.FOLDERS: _folder_info_list,
     Alterator.GPOPreferenceType.DRIVES: _drive_info_list,
@@ -164,6 +179,9 @@ _CATEGORY_RENDERERS = {
     Alterator.GPOPreferenceType.NETWORKSHARES: _networkshare_info_list,
     Alterator.GPOPreferenceType.SHORTCUTS: _shortcut_info_list,
 }
+
+if hasattr(Alterator.GPOPreferenceType, "SCRIPTS"):
+    _CATEGORY_RENDERERS[Alterator.GPOPreferenceType.SCRIPTS] = _script_info_list
 
 
 def preference_info_list(pref):

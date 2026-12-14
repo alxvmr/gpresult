@@ -48,6 +48,10 @@ PREF_GROUP_ORDER = [
     Alterator.GPOPreferenceType.SHORTCUTS,
 ]
 
+if hasattr(Alterator.GPOPreferenceType, "SCRIPTS"):
+    PREF_GROUP_TITLES[Alterator.GPOPreferenceType.SCRIPTS] = "Scripts"
+    PREF_GROUP_ORDER.append(Alterator.GPOPreferenceType.SCRIPTS)
+
 
 def esc(value):
     if value is None:
@@ -242,6 +246,12 @@ def pref_titles(pref):
         return (
             _("Shortcut") + " (" + str(pref.props.name or "") + ")",
             str(pref.props.name or ""),
+        )
+    if category == Alterator.GPOPreferenceType.SCRIPTS:
+        path = pref.props.path or ""
+        return (
+            _("Script") + " (" + path + ")",
+            Path(path).name or path,
         )
 
     return (str(category), str(category))
