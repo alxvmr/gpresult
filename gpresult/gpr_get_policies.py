@@ -1,4 +1,33 @@
+import sys
+
+from gi.repository import GLib
+
+
+def _update_policies(manager, obj, username):
+    # Older managers populate the cache on construction and only support update().
+    if not manager.update.get_arguments():
+        return
+
+    scopes = (obj,) if obj is not None else ("machine", "user")
+    failures = []
+    for scope in scopes:
+        try:
+            if scope == "machine":
+                manager.update(scope="machine")
+            elif username is not None:
+                manager.update(username)
+        except GLib.Error as error:
+            failures.append(error)
+
+    if len(failures) == len(scopes):
+        raise failures[0]
+    for error in failures:
+        print(f"gpresult: {error.message}", file=sys.stderr)
+
+
 def get_policies(manager, obj=None, cmd=None, cmd_arg=None, username=None):
+    _update_policies(manager, obj, username)
+
     if obj != "machine":
         statuses = manager.get_users_session_status()
         has_user = username is not None and any(

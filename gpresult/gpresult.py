@@ -212,7 +212,13 @@ def main():
     lib = Alterator.Glib.new()
     connection = Alterator.DBusConnection.new_local()
     try:
-        if not lib.init_sync(connection):
+        init_with_flags = getattr(lib, "init_sync_with_flags", None)
+        if init_with_flags is None:
+            initialized = lib.init_sync(connection)
+        else:
+            initialized = init_with_flags(connection, Alterator.GlibInitFlags.GPRESULT)
+
+        if not initialized:
             print(_("Failed to initialize libalterator-glib"), file=sys.stderr)
             return 1
 
