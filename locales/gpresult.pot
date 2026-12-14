@@ -459,7 +459,7 @@ msgid ""
 msgstr ""
 
 #: gpresult/gpresult.py:91
-msgid "Enable information about the previous GPO key value"
+msgid "Show previous values for policy keys and preferences"
 msgstr ""
 
 #: gpresult/gpresult.py:98

@@ -490,8 +490,8 @@ msgstr ""
 "* Не применяется с <-i>/<--policy_guid> и <-n>/<--policy_name>"
 
 #: gpresult/gpresult.py:91
-msgid "Enable information about the previous GPO key value"
-msgstr "Включение информации о предыдущих значениях ключей GPO"
+msgid "Show previous values for policy keys and preferences"
+msgstr "Показать предыдущие значения ключей и настроек групповой политики"
 
 #: gpresult/gpresult.py:98
 msgid ""

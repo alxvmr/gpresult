@@ -102,15 +102,19 @@ def section(level, title, inner, expanded=False, h_variant=False):
     )
 
 
-def info_table(rows, css_class="info"):
+def info_table(rows, previous=False):
+    css_class = "info3" if previous else "info"
     out = [f'<table class="{css_class}">']
-    for label, value in rows:
-        text = fmt(value)
-        if text == "-":
+    if previous:
+        headers = (_("Setting"), _("State"), _("Previous Value"))
+        columns = "".join(f'<th scope="col">{esc(title)}</th>' for title in headers)
+        out.append(f"<tr>{columns}</tr>")
+    for label, *values in rows:
+        texts = [fmt(value) for value in values]
+        if all(text == "-" for text in texts):
             continue
-        out.append(
-            f"<tr><td><strong>{esc(label)}</strong></td><td>{esc(text)}</td></tr>"
-        )
+        cells = "".join(f"<td>{esc(text)}</td>" for text in texts)
+        out.append(f"<tr><td><strong>{esc(label)}</strong></td>{cells}</tr>")
     out.append("</table>")
     return "".join(out)
 
@@ -257,13 +261,13 @@ def pref_titles(pref):
     return (str(category), str(category))
 
 
-def preference_item(pref):
+def preference_item(pref, previous=False):
     item_title, instance = pref_titles(pref)
+    previous = previous and hasattr(pref, "get_previous")
 
-    rows = list(gpr_info.preference_info_list(pref)[0])
-    lifecycle = gpr_info.preference_lifecycle_info_list(pref)
-    if lifecycle:
-        rows.extend(lifecycle)
+    rows, _meta = gpr_info.preference_info_list(
+        pref, with_previous=previous, with_lifecycle=True
+    )
 
     winning = '<div class="he4i">{}</div>'.format(
         info_table([[_("Winning GPO"), pref.get_policy_name()]])
@@ -271,7 +275,7 @@ def preference_item(pref):
     general = section(
         4,
         _("General"),
-        f'<div class="he4i">{info_table(rows)}</div>',
+        f'<div class="he4i">{info_table(rows, previous)}</div>',
         h_variant=True,
     )
 
@@ -292,7 +296,7 @@ def preference_item(pref):
     return section(3, item_title, intro + instance_section)
 
 
-def preferences_section(gpos):
+def preferences_section(gpos, previous=False):
     grouped = {}
     for gpo in gpos:
         for pref in gpo.get_preferences() or []:
@@ -306,7 +310,7 @@ def preferences_section(gpos):
         prefs = grouped.get(ptype)
         if not prefs:
             continue
-        items = "".join(preference_item(p) for p in prefs)
+        items = "".join(preference_item(p, previous) for p in prefs)
         title = _(PREF_GROUP_TITLES.get(ptype, ptype))
         groups_html.append(section(2, title, items))
 
@@ -335,7 +339,7 @@ def settings_section(obj_type, gpos, previous=False):
         )
         blocks.append(section(1, _("Policies"), admin, expanded=True, h_variant=True))
 
-    prefs = preferences_section(gpos)
+    prefs = preferences_section(gpos, previous)
     if prefs:
         blocks.append(prefs)
 

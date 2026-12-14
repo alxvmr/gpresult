@@ -184,11 +184,28 @@ if hasattr(Alterator.GPOPreferenceType, "SCRIPTS"):
     _CATEGORY_RENDERERS[Alterator.GPOPreferenceType.SCRIPTS] = _script_info_list
 
 
-def preference_info_list(pref):
+def preference_info_list(pref, with_previous=False, with_lifecycle=False):
     renderer = _CATEGORY_RENDERERS.get(pref.get_category())
     if renderer is None:
         return None
-    return [renderer(pref), {"is_prefs": True}]
+
+    def rows_for(item):
+        rows = renderer(item)
+        if with_lifecycle:
+            rows.extend(preference_lifecycle_info_list(item))
+        return rows
+
+    rows = rows_for(pref)
+    if with_previous and hasattr(pref, "get_previous"):
+        previous = pref.get_previous()
+        if previous is None:
+            for row in rows:
+                row.append(None)
+        else:
+            for row, (_, value) in zip(rows, rows_for(previous)):
+                row.append(value)
+
+    return [rows, {"is_prefs": True}]
 
 
 def preference_lifecycle_info_list(pref):
@@ -226,12 +243,9 @@ def gpo_info_list(gpo, with_previous=True, with_lifecycle=False):
 
     prefs = []
     for pref in gpo.get_preferences() or []:
-        info = preference_info_list(pref)
-        if info is None:
-            continue
-        if with_lifecycle:
-            info[0].extend(preference_lifecycle_info_list(pref))
-        prefs.append(info)
+        info = preference_info_list(pref, with_previous, with_lifecycle)
+        if info is not None:
+            prefs.append(info)
 
     return [
         ["GPO", gpo.get_name()],

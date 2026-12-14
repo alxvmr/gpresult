@@ -102,7 +102,7 @@ def parse_cli_arguments():
         "-p",
         "--previous",
         action="store_true",
-        help=_("Enable information about the previous GPO key value"),
+        help=_("Show previous values for policy keys and preferences"),
     )
 
     argparser.add_argument(

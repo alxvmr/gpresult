@@ -31,6 +31,10 @@ The current user is determined by the process's real UID. A normal
 has an empty user section; machine policies are still available. `--user`
 and `--machine` restrict the report to the corresponding scope.
 
+Use `--previous` (`-p`) to show previous values alongside current ones. Verbose
+and HTML reports include previous preference attributes when the backend and
+library provide them. Raw output remains limited to policy keys.
+
 This client requires the `GPResultManager` API from libalterator-glib commit
 `f108d1d` or later, including the matching `Alterator-1.0.typelib`. Older
 library builds also use version `0.1.7`, so that version number alone does
