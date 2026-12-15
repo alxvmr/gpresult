@@ -166,7 +166,6 @@ def _script_info_list(pref):
         [_("Path"), pref.props.path],
         [_("Arguments"), pref.props.arguments],
         [_("Execution order"), number],
-        *_common_tail(pref),
     ]
 
 
@@ -191,7 +190,7 @@ def preference_info_list(pref, with_previous=False, with_lifecycle=False):
 
     def rows_for(item):
         rows = renderer(item)
-        if with_lifecycle:
+        if with_lifecycle and renderer is not _script_info_list:
             rows.extend(preference_lifecycle_info_list(item))
         return rows
 
