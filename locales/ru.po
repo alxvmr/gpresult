@@ -17,6 +17,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: gpresult/gpresult.py
+#, python-brace-format
+msgid "User {!r} not found"
+msgstr "Пользователь {!r} не найден"
+
+#: gpresult/gpresult.py
 msgid "Failed to determine the current user"
 msgstr "Не удалось определить текущего пользователя"
 
@@ -64,7 +69,7 @@ msgstr "Нет"
 msgid "Computer name"
 msgstr "Имя компьютера"
 
-#: gpresult/gpr_html.py:137
+#: gpresult/gpr_html.py:137 gpresult/gpr_show.py
 msgid "User name"
 msgstr "Имя пользователя"
 
@@ -528,9 +533,17 @@ msgstr ""
 "Информация о ключах и значениях политики по ее имени\n"
 "* Не применяется с <-l>/<--list>"
 
-#: gpresult/gpresult.py:132
-msgid "Get information about applied policies for the current user"
-msgstr "Получить информацию о примененных политиках для текущего пользователя"
+#: gpresult/gpresult.py
+msgid "Show only user policies"
+msgstr "Показать только пользовательские политики"
+
+#: gpresult/gpresult.py
+msgid "Select the user for the report (default: current user)"
+msgstr "Выбрать пользователя для отчёта (по умолчанию — текущий пользователь)"
+
+#: gpresult/gpresult.py
+msgid "User name must not be empty"
+msgstr "Имя пользователя не должно быть пустым"
 
 #: gpresult/gpresult.py:139
 msgid "Get information about applied policies for the current machine"

@@ -57,6 +57,12 @@ def validate_html_filename(value: str) -> str:
     return value
 
 
+def validate_username(value: str) -> str:
+    if not value.strip():
+        raise argparse.ArgumentTypeError(_("User name must not be empty"))
+    return value
+
+
 def parse_cli_arguments():
     argparser = argparse.ArgumentParser(
         description=_("Information about applied policies"),
@@ -143,14 +149,22 @@ def parse_cli_arguments():
         "-u",
         "--user",
         action="store_true",
-        help=_("Get information about applied policies for the current user"),
+        help=_("Show only user policies"),
     )
 
-    argparser.add_argument(
+    group = argparser.add_mutually_exclusive_group()
+    group.add_argument(
         "-m",
         "--machine",
         action="store_true",
         help=_("Get information about applied policies for the current machine"),
+    )
+
+    group.add_argument(
+        "--username",
+        metavar="NAME",
+        type=validate_username,
+        help=_("Select the user for the report (default: current user)"),
     )
 
     argparser.add_argument(
@@ -183,6 +197,17 @@ def main():
     elif args.machine:
         obj = "machine"
 
+    username = None
+    if obj != "machine" or args.html is not None:
+        try:
+            username = gpr_system.get_user_name(args.username)
+        except KeyError:
+            if args.username is not None:
+                print(_("User {!r} not found").format(args.username), file=sys.stderr)
+            else:
+                print(_("Failed to determine the current user"), file=sys.stderr)
+            return 1
+
     if args.policy_guid or args.policy_name:
         if output_format in ["raw", "common", "verbose"]:
             is_cmd = True
@@ -200,14 +225,6 @@ def main():
 
         else:
             return 0
-
-    username = None
-    if obj != "machine" or args.html is not None:
-        try:
-            username = gpr_system.get_current_user_name()
-        except KeyError:
-            print(_("Failed to determine the current user"), file=sys.stderr)
-            return 1
 
     lib = Alterator.Glib.new()
     connection = Alterator.DBusConnection.new_local()
@@ -273,6 +290,7 @@ def main():
             previous=args.previous,
             width=validate_width(args.width),
             with_lifecycle=output_format in ("verbose", "raw"),
+            username=username if args.username is not None else None,
         )
 
     return 0

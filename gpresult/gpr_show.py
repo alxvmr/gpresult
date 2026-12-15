@@ -119,12 +119,14 @@ def header_gen():
     return {"body": s, "type": "str"}
 
 
-def rsop_gen(type):
+def rsop_gen(type, username=None):
     header = _("The resulting set of policies")
 
     sys_info = gpr_system.os_conf()
 
-    if type == "user":
+    if username is not None:
+        sys_info.append([_("User name"), username])
+    elif type == "user":
         sys_info.append(gpr_system.get_user_home_dir())
 
     return {
@@ -256,6 +258,7 @@ def gen(
     is_cmd,
     previous,
     with_lifecycle=False,
+    username=None,
 ):
     data = []
 
@@ -283,7 +286,7 @@ def gen(
             data.extend(
                 [
                     header_gen(),
-                    rsop_gen(obj_type),
+                    rsop_gen(obj_type, username),
                 ]
             )
 
@@ -360,6 +363,7 @@ def show(
     previous=True,
     width=None,
     with_lifecycle=False,
+    username=None,
 ):
     global COLUMN_WIDTH
     COLUMN_WIDTH = width
@@ -372,6 +376,7 @@ def show(
         is_cmd,
         previous,
         with_lifecycle,
+        username,
     )
     offset = 0
 

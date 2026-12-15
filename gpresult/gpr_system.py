@@ -11,7 +11,9 @@ gettext.textdomain("gpresult")
 _ = gettext.gettext
 
 
-def get_current_user_name():
+def get_user_name(username=None):
+    if username is not None:
+        return pwd.getpwnam(username).pw_name
     return pwd.getpwuid(os.getuid()).pw_name
 
 

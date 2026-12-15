@@ -31,6 +31,12 @@ The current user is determined by the process's real UID. A normal
 has an empty user section; machine policies are still available. `--user`
 and `--machine` restrict the report to the corresponding scope.
 
+Use `gpresult --username alice` to show Alice's policies alongside machine
+policies, or `gpresult -u --username alice` to show only Alice's policies.
+The order of these options does not matter. `--username` cannot be combined
+with `--machine`. If the system cannot find the requested account, `gpresult`
+exits with status 1 without generating a report.
+
 Use `--previous` (`-p`) to show previous values alongside current ones. Verbose
 and HTML reports include previous preference attributes when the backend and
 library provide them. Raw output remains limited to policy keys.
