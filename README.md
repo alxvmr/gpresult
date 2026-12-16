@@ -34,8 +34,8 @@ and `--machine` restrict the report to the corresponding scope.
 Use `gpresult --username alice` to show Alice's policies alongside machine
 policies, or `gpresult -u --username alice` to show only Alice's policies.
 The order of these options does not matter. `--username` cannot be combined
-with `--machine`. If the system cannot find the requested account, `gpresult`
-exits with status 1 without generating a report.
+with `--machine`. If a local lookup fails to find the requested account,
+`gpresult` exits with status 1 without generating a report.
 
 Use `--previous` (`-p`) to show previous values alongside current ones. Verbose
 and HTML reports include previous preference attributes when the backend and
@@ -45,6 +45,30 @@ This client requires the `GPResultManager` API from libalterator-glib commit
 `f108d1d` or later, including the matching `Alterator-1.0.typelib`. Older
 library builds also use version `0.1.7`, so that version number alone does
 not identify a compatible build.
+
+## Remote reports
+
+Use `--remote USER@HOST` with an SSH login and a host name, address or SSH
+alias. The login is also the default user for the report. Use `--username`
+to select another user without changing the SSH login.
+
+```bash
+gpresult --remote admin@client01 -m
+gpresult --remote alice@client01 -u -p
+gpresult --remote admin@client01 --username alice -H report.html
+```
+
+The local session needs `alterator-module-remote` with the two-argument
+`Connect` method and a matching libalterator-glib. Configure SSH access
+and verify the host key beforehand. The remote computer needs the
+`gpresult1` backend on the system bus, `systemd-stdio-bridge` and
+`remote-polkit-agent`.
+
+The remote backend lists users with stored policy data. Use the spelling
+of the account name on that machine. If an explicit `--username` has no
+entry, `gpresult` prints a warning. A user-only report exits with status 1.
+A combined report still shows machine policies. Remote reports show the
+supplied host and omit local OS and profile details. HTML files are saved locally.
 
 ## HTML reports
 
@@ -72,8 +96,6 @@ Tests requiring the new typelib are explicitly skipped when it is unavailable.
 > Add error handling
 
 > Get away from using getpwnam
-
-> View applied policies on different nodes for different users
 
 > Which groups the user is a member of
 

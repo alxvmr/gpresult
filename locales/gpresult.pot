@@ -41,7 +41,7 @@ msgstr ""
 msgid "No"
 msgstr ""
 
-#: gpresult/gpr_html.py:135
+#: gpresult/gpr_html.py gpresult/gpr_show.py
 msgid "Computer name"
 msgstr ""
 
@@ -487,11 +487,23 @@ msgid ""
 msgstr ""
 
 #: gpresult/gpresult.py
+msgid "Expected USER@HOST"
+msgstr ""
+
+#: gpresult/gpresult.py
+msgid "Connect to a remote computer over SSH"
+msgstr ""
+
+#: gpresult/gpresult.py
+msgid "Failed to create remote connection"
+msgstr ""
+
+#: gpresult/gpresult.py
 msgid "Show only user policies"
 msgstr ""
 
 #: gpresult/gpresult.py
-msgid "Select the user for the report (default: current user)"
+msgid "Select the user for the report (default: current user or SSH login)"
 msgstr ""
 
 #: gpresult/gpresult.py
@@ -499,7 +511,7 @@ msgid "User name must not be empty"
 msgstr ""
 
 #: gpresult/gpresult.py:139
-msgid "Get information about applied policies for the current machine"
+msgid "Show only machine policies"
 msgstr ""
 
 #: gpresult/gpresult.py:146
@@ -539,6 +551,11 @@ msgstr ""
 #: gpresult/gpresult.py
 #, python-brace-format
 msgid "User {!r} not found"
+msgstr ""
+
+#: gpresult/gpresult.py
+#, python-brace-format
+msgid "No applied policy data for user {!r}"
 msgstr ""
 
 #: gpresult/gpresult.py

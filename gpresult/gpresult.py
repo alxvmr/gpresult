@@ -2,6 +2,7 @@ import argparse
 import gettext
 import sys
 from contextlib import suppress
+from uuid import uuid4
 
 import gi
 
@@ -63,10 +64,32 @@ def validate_username(value: str) -> str:
     return value
 
 
+def parse_remote(value: str):
+    user, _sep, host = value.rpartition("@")
+    if (
+        not user
+        or not host
+        or user.startswith("-")
+        or host.startswith("-")
+        or "/" in value
+        or not value.isprintable()
+        or any(c.isspace() for c in value)
+    ):
+        raise argparse.ArgumentTypeError(_("Expected USER@HOST"))
+    return user, host
+
+
 def parse_cli_arguments():
     argparser = argparse.ArgumentParser(
         description=_("Information about applied policies"),
         formatter_class=argparse.RawTextHelpFormatter,
+    )
+
+    argparser.add_argument(
+        "--remote",
+        metavar="USER@HOST",
+        type=parse_remote,
+        help=_("Connect to a remote computer over SSH"),
     )
 
     argparser.add_argument(
@@ -157,14 +180,14 @@ def parse_cli_arguments():
         "-m",
         "--machine",
         action="store_true",
-        help=_("Get information about applied policies for the current machine"),
+        help=_("Show only machine policies"),
     )
 
     group.add_argument(
         "--username",
         metavar="NAME",
         type=validate_username,
-        help=_("Select the user for the report (default: current user)"),
+        help=_("Select the user for the report (default: current user or SSH login)"),
     )
 
     argparser.add_argument(
@@ -198,7 +221,12 @@ def main():
         obj = "machine"
 
     username = None
-    if obj != "machine" or args.html is not None:
+    remote_host = None
+    if args.remote:
+        login, remote_host = args.remote
+        if obj != "machine":
+            username = args.username or login
+    elif obj != "machine" or args.html is not None:
         try:
             username = gpr_system.get_user_name(args.username)
         except KeyError:
@@ -227,7 +255,15 @@ def main():
             return 0
 
     lib = Alterator.Glib.new()
-    connection = Alterator.DBusConnection.new_local()
+    if args.remote:
+        connection = Alterator.DBusConnection.new_remote(
+            f"gpresult_{uuid4().hex}", login, remote_host
+        )
+        if connection is None:
+            print(_("Failed to create remote connection"), file=sys.stderr)
+            return 1
+    else:
+        connection = Alterator.DBusConnection.new_local()
     try:
         init_with_flags = getattr(lib, "init_sync_with_flags", None)
         if init_with_flags is None:
@@ -250,6 +286,17 @@ def main():
     except GLib.Error as error:
         print(f"gpresult: {error.message}", file=sys.stderr)
         return 1
+    finally:
+        if args.remote:
+            lib.disconnect()
+
+    if user_gpos is None:
+        if args.remote and args.username:
+            message = _("No applied policy data for user {!r}").format(username)
+            print(f"gpresult: {message}", file=sys.stderr)
+            if obj == "user":
+                return 1
+        user_gpos = []
 
     if args.html is not None:
         try:
@@ -260,6 +307,7 @@ def main():
                 filepath=args.html,
                 previous=args.previous,
                 username=username,
+                remote_host=remote_host,
             )
         except (OSError, ValueError) as error:
             print(
@@ -290,7 +338,8 @@ def main():
             previous=args.previous,
             width=validate_width(args.width),
             with_lifecycle=output_format in ("verbose", "raw"),
-            username=username if args.username is not None else None,
+            username=username if args.username or args.remote else None,
+            remote_host=remote_host,
         )
 
     return 0

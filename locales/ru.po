@@ -22,6 +22,11 @@ msgid "User {!r} not found"
 msgstr "Пользователь {!r} не найден"
 
 #: gpresult/gpresult.py
+#, python-brace-format
+msgid "No applied policy data for user {!r}"
+msgstr "Нет данных о применённых политиках пользователя {!r}"
+
+#: gpresult/gpresult.py
 msgid "Failed to determine the current user"
 msgstr "Не удалось определить текущего пользователя"
 
@@ -65,7 +70,7 @@ msgstr "Да"
 msgid "No"
 msgstr "Нет"
 
-#: gpresult/gpr_html.py:135
+#: gpresult/gpr_html.py gpresult/gpr_show.py
 msgid "Computer name"
 msgstr "Имя компьютера"
 
@@ -534,20 +539,32 @@ msgstr ""
 "* Не применяется с <-l>/<--list>"
 
 #: gpresult/gpresult.py
+msgid "Expected USER@HOST"
+msgstr "Ожидается адрес вида ПОЛЬЗОВАТЕЛЬ@ХОСТ"
+
+#: gpresult/gpresult.py
+msgid "Connect to a remote computer over SSH"
+msgstr "Подключиться к удалённому компьютеру по SSH"
+
+#: gpresult/gpresult.py
+msgid "Failed to create remote connection"
+msgstr "Не удалось создать удалённое подключение"
+
+#: gpresult/gpresult.py
 msgid "Show only user policies"
 msgstr "Показать только пользовательские политики"
 
 #: gpresult/gpresult.py
-msgid "Select the user for the report (default: current user)"
-msgstr "Выбрать пользователя для отчёта (по умолчанию — текущий пользователь)"
+msgid "Select the user for the report (default: current user or SSH login)"
+msgstr "Выбрать пользователя для отчёта (по умолчанию — текущий пользователь или логин SSH)"
 
 #: gpresult/gpresult.py
 msgid "User name must not be empty"
 msgstr "Имя пользователя не должно быть пустым"
 
 #: gpresult/gpresult.py:139
-msgid "Get information about applied policies for the current machine"
-msgstr "Получить информацию о примененных политиках для текущей машины"
+msgid "Show only machine policies"
+msgstr "Показать только машинные политики"
 
 #: gpresult/gpresult.py:146
 msgid "Save HTML report to file (append .html if omitted)"

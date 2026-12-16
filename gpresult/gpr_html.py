@@ -139,14 +139,14 @@ def qualify(netbios, name):
     return f"{netbios}\\{name}" if netbios else name
 
 
-def general_section(obj_type, gpos, username=None):
+def general_section(obj_type, gpos, username=None, remote_host=None):
     rows = []
     domain = extract_domain(gpos)
     netbios = netbios_domain(gpos)
 
     if obj_type == "machine":
-        host = socket.gethostname().split(".")[0]
-        rows.append([_("Computer name"), qualify(netbios, host)])
+        host = remote_host or qualify(netbios, socket.gethostname().split(".")[0])
+        rows.append([_("Computer name"), host])
     else:
         user = qualify(netbios, username) if username else None
         rows.append([_("User name"), user])
@@ -379,13 +379,13 @@ def gpo_objects_section(gpos):
     return section(0, _("Group Policy Objects"), applied, expanded=True, h_variant=True)
 
 
-def details_section(obj_type, gpos, previous=False, username=None):
+def details_section(obj_type, gpos, previous=False, username=None, remote_host=None):
     if not gpos:
         return None
 
     title = _("Computer Details") if obj_type == "machine" else _("User Details")
 
-    inner = [general_section(obj_type, gpos, username)]
+    inner = [general_section(obj_type, gpos, username, remote_host)]
 
     settings = settings_section(obj_type, gpos, previous)
     if settings:
@@ -398,11 +398,17 @@ def details_section(obj_type, gpos, previous=False, username=None):
     return section(0, title, "".join(inner), expanded=True)
 
 
-def build_report(user_gpos, machine_gpos, obj_type, previous=False, username=None):
+def build_report(
+    user_gpos, machine_gpos, obj_type, previous=False, username=None, remote_host=None
+):
     netbios = netbios_domain(user_gpos + machine_gpos)
     user = qualify(netbios, username) if username else "-"
-    host = qualify(netbios, socket.gethostname().split(".")[0])
-    name_label = _("{user} on {computer}").format(user=user, computer=host)
+    host = remote_host or qualify(netbios, socket.gethostname().split(".")[0])
+    name_label = (
+        host
+        if remote_host and obj_type == "machine"
+        else _("{user} on {computer}").format(user=user, computer=host)
+    )
     timestamp = gpr_system.get_timestamp()
 
     parts = [
@@ -431,7 +437,7 @@ def build_report(user_gpos, machine_gpos, obj_type, previous=False, username=Non
     for obj_type_iter, gpos in (("machine", machine_gpos), ("user", user_gpos)):
         if obj_type and obj_type != obj_type_iter:
             continue
-        block = details_section(obj_type_iter, gpos, previous, username)
+        block = details_section(obj_type_iter, gpos, previous, username, remote_host)
         if block:
             parts.append(block)
 
@@ -460,9 +466,12 @@ def save(
     filepath="gpresult.html",
     previous=False,
     username=None,
+    remote_host=None,
 ) -> Path:
     path = normalize_report_path(filepath)
-    report = build_report(user_gpos, machine_gpos, obj_type, previous, username)
+    report = build_report(
+        user_gpos, machine_gpos, obj_type, previous, username, remote_host
+    )
 
     with path.open("w", encoding="utf-8") as f:
         f.write(report)
